@@ -28,6 +28,18 @@
       overflow-x: hidden;
     }
 
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
     /* Subtle editorial grid background */
     .grid-bg {
       position: fixed;
@@ -393,8 +405,55 @@
 
     .card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 14px 30px rgba(0,0,0,0.05);
+      border-color: rgba(124, 58, 237, 0.35);
+      box-shadow: 0 14px 30px rgba(124, 58, 237, 0.08);
     }
+
+    .grid-3 .card:nth-child(2) { transition-delay: 90ms; }
+    .grid-3 .card:nth-child(3) { transition-delay: 180ms; }
+
+    .compare-strip {
+      margin-top: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .compare-strip { grid-template-columns: 1fr; }
+    }
+    .compare-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .pill-before { background: #fee2e2; color: #b91c1c; }
+    .pill-after { background: #d1fae5; color: #047857; }
+    .mcp-copy-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-mini:hover { border-color: var(--accent); color: var(--accent); }
 
     .card-num {
       font-size: 0.8rem;
@@ -440,6 +499,7 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress"></div>
   <div class="grid-bg"></div>
 
   <nav>
@@ -502,6 +562,18 @@
           <p>Measures before-and-after token counts using <code class="inline">js-tiktoken</code> and tracks cumulative USD savings.</p>
         </div>
       </div>
+
+      <div class="compare-strip">
+        <div>
+          <span class="compare-pill pill-before">BEFORE · 12 TOKENS</span>
+          <div style="font-size:0.95rem;color:var(--muted);">"Hello, could you please write me a java code for palindrome?"</div>
+        </div>
+        <div class="evo-arrow" style="text-align:center;">→</div>
+        <div>
+          <span class="compare-pill pill-after">AFTER · 2 TOKENS (83% SAVED)</span>
+          <div style="font-size:0.95rem;font-weight:700;color:var(--ink);">"java palindrome"</div>
+        </div>
+      </div>
     </section>
 
     <!-- WHY I BUILT THIS -->
@@ -561,7 +633,12 @@
         <div class="card">
           <div class="card-num">STEP 1 · CHATGPT MCP</div>
           <h3>Add Custom MCP Server</h3>
-          <p>Open ChatGPT → <strong>Plugins → Add → Add custom MCP server</strong>. Name it <strong>Dwindle</strong> and paste:<br /><code class="inline">https://dwindle.onrender.com/mcp</code><br />Set Authentication to <strong>No authentication</strong> and click <strong>Create</strong>.</p>
+          <p>Open ChatGPT → <strong>Plugins → Add → Add custom MCP server</strong>. Name it <strong>Dwindle</strong> and paste:
+            <span class="mcp-copy-wrap">
+              <code class="inline" id="mcpUrl">https://dwindle.onrender.com/mcp</code>
+              <button type="button" class="copy-mini" id="copyMcpBtn">Copy</button>
+            </span>
+          <br />Set Authentication to <strong>No authentication</strong> and click <strong>Create</strong>.</p>
         </div>
         <div class="card">
           <div class="card-num">STEP 2 · IN CHAT</div>
@@ -577,7 +654,7 @@
     </section>
 
     <footer>
-      Built with purpose · <strong>Dwindle</strong> · <a href="/api/stats" style="color:var(--accent);text-decoration:none;">Live Token Stats</a>
+      Built with purpose · <strong>Dwindle</strong> · <span id="liveStats">Loading live stats...</span>
     </footer>
   </div>
 
@@ -586,6 +663,34 @@
       entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
     }, { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Top scroll progress bar
+    const progressEl = document.getElementById("scrollProgress");
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressEl && h > 0) {
+        progressEl.style.width = `${(window.scrollY / h) * 100}%`;
+      }
+    }, { passive: true });
+
+    // Copy MCP URL
+    const copyMcpBtn = document.getElementById("copyMcpBtn");
+    if (copyMcpBtn) {
+      copyMcpBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText("https://dwindle.onrender.com/mcp");
+        copyMcpBtn.textContent = "Copied!";
+        setTimeout(() => (copyMcpBtn.textContent = "Copy"), 1500);
+      });
+    }
+
+    // Live global stats
+    fetch("/api/stats")
+      .then((r) => r.json())
+      .then((s) => {
+        const el = document.getElementById("liveStats");
+        if (el) el.textContent = `${s.totalRequests ?? 0} requests · ${s.totalTokensSaved ?? 0} tokens saved`;
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
