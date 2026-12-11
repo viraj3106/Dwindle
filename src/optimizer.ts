@@ -76,7 +76,10 @@ export function compressPrompt(
   }
 
   if (conciseOutputHint) {
-    compressed = `${compressed} (concise, no fluff)`;
+    const withHint = `${compressed} (concise, no fluff)`;
+    if (countTokens(withHint) < originalTokens) {
+      compressed = withHint;
+    }
   }
 
   const optimizedTokens = countTokens(compressed);
