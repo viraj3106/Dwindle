@@ -3,437 +3,540 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dwindle — Shrink Your ChatGPT Tokens</title>
+  <title>Dwindle — Token Efficiency for AI</title>
   <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
-      --bg: #07060d;
-      --surface: rgba(255, 255, 255, 0.04);
-      --surface-hover: rgba(255, 255, 255, 0.07);
-      --border: rgba(167, 139, 250, 0.18);
-      --text: #f5f3ff;
-      --muted: #a19bb8;
-      --accent: #a855f7;
-      --accent-2: #6366f1;
-      --green: #34d399;
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --ink: #111111;
+      --muted: #57534e;
+      --border: #e5e2dc;
+      --accent: #7c3aed;
+      --accent-warm: #f97316;
+      --green: #059669;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      color: var(--ink);
+      line-height: 1.6;
       overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem 1.25rem 4rem;
     }
 
-    /* Macro ambient background orbs */
-    .orb {
+    /* Subtle editorial grid background */
+    .grid-bg {
       position: fixed;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.35;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
       pointer-events: none;
       z-index: 0;
-      animation: floatOrb 16s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 420px; height: 420px; background: #7c3aed; top: -100px; left: -100px; }
-    .orb-2 { width: 380px; height: 380px; background: #4f46e5; bottom: -120px; right: -80px; animation-delay: -6s; }
-    .orb-3 { width: 260px; height: 260px; background: #c084fc; top: 45%; left: 50%; transform: translate(-50%, -50%); opacity: 0.14; animation-duration: 22s; }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(40px, -30px) scale(1.12); }
     }
 
-    .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 820px;
-      animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 249, 245, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Header & Logo */
-    header {
-      text-align: center;
-      margin-bottom: 2.25rem;
-    }
-
-    .logo-wrap {
-      position: relative;
-      display: inline-flex;
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
+      justify-content: space-between;
     }
 
-    .logo-glow {
-      position: absolute;
-      inset: -10px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #a855f7, #6366f1, #ec4899, #a855f7);
-      filter: blur(18px);
-      opacity: 0.55;
-      animation: spinSlow 8s linear infinite;
-    }
-
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-
-    .logo-img {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      background: #fff;
-      padding: 4px;
-      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.35);
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .logo-wrap:hover .logo-img {
-      transform: scale(1.08) rotate(12deg);
-    }
+    .brand:hover img { transform: rotate(20deg) scale(1.08); }
 
-    h1 {
-      font-size: clamp(2.1rem, 5vw, 3rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #fff 20%, #d8b4fe 60%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      margin-top: 0.5rem;
-      font-size: 1.05rem;
-    }
-
-    /* Main Card */
-    .card {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 1.75rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.3s ease;
-    }
-
-    .card:focus-within {
-      border-color: rgba(168, 85, 247, 0.45);
-    }
-
-    .controls-row {
+    .nav-links {
       display: flex;
-      justify-content: space-between;
+      gap: 1.75rem;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-cta {
+      background: var(--ink);
+      color: #fff !important;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-weight: 600 !important;
+      transition: transform 0.2s, background 0.2s !important;
+    }
+
+    .nav-cta:hover { background: var(--accent) !important; transform: translateY(-1px); }
+
+    /* Sections */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      padding: 5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Hero */
+    .hero {
+      padding: 5.5rem 0 4.5rem;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 3.5rem 0; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
       margin-bottom: 1rem;
     }
 
-    .label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-warm);
+      animation: pulse 2s infinite;
     }
 
-    /* Segmented Mode Toggle */
-    .mode-toggle {
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.5; }
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
       display: inline-flex;
-      background: rgba(255, 255, 255, 0.05);
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--ink);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+
+    .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+    /* Interactive Demo Card */
+    .demo-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 4px;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .demo-title { font-weight: 700; font-size: 0.92rem; }
+
+    .mode-pill {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
     }
 
     .mode-btn {
       border: none;
       background: transparent;
-      color: var(--muted);
-      padding: 0.4rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      border-radius: 4px;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      color: var(--muted);
+      transition: all 0.2s;
     }
 
-    .mode-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
-    }
+    .mode-btn.active { background: var(--ink); color: #fff; }
 
     textarea {
       width: 100%;
-      min-height: 120px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 1rem;
-      color: var(--text);
-      font-size: 1rem;
-      line-height: 1.5;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.95rem;
       resize: vertical;
       outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.2s;
     }
 
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
-    }
+    textarea:focus { border-color: var(--accent); }
 
-    .actions {
+    .demo-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .demo-result {
       margin-top: 1rem;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .sample-link {
-      background: none;
-      border: none;
-      color: #c084fc;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      transition: opacity 0.2s;
-    }
-    .sample-link:hover { opacity: 0.8; }
-
-    /* Primary Shimmer Button */
-    .btn-primary {
-      position: relative;
-      overflow: hidden;
-      border: none;
-      border-radius: 12px;
-      padding: 0.8rem 1.75rem;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.5);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary::after {
-      content: "";
-      position: absolute;
-      top: 0; left: -100%;
-      width: 60%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-      transition: left 0.5s ease;
-    }
-
-    .btn-primary:hover::after {
-      left: 130%;
-    }
-
-    /* Results Section */
-    .result-box {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
       display: none;
-      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .demo-result.visible { display: block; }
+
+    .stats-row {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.85rem;
     }
 
-    .result-box.visible { display: block; }
+    .stat-badge { font-weight: 700; }
+    .stat-badge.green { color: var(--green); }
 
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .metric {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 14px;
-      padding: 0.9rem 1rem;
-      transition: transform 0.25s ease;
-    }
-
-    .metric:hover { transform: translateY(-2px); }
-
-    .metric-val {
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: 0.2rem;
-    }
-
-    .metric-val.green { color: var(--green); }
-    .metric-label { font-size: 0.78rem; color: var(--muted); }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 1.25rem;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--green));
-      border-radius: 999px;
-      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .output-wrap {
-      position: relative;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      border-radius: 14px;
-      padding: 1rem 4.5rem 1rem 1rem;
-      font-size: 1rem;
-      line-height: 1.5;
-      color: #ecfdf5;
-      word-break: break-word;
+    .output-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
     }
 
     .copy-btn {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border-radius: 8px;
-      padding: 0.35rem 0.7rem;
-      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
-    .copy-btn.copied { background: var(--green); color: #052e16; border-color: var(--green); }
+    /* Editorial Grids */
+    .section-title {
+      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 680px;
+      margin-bottom: 2.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.6rem;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.05);
+    }
+
+    .card-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    .story-box {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 12px 12px 0;
+      padding: 2rem;
+      font-size: 1.08rem;
+      color: var(--ink);
+      max-width: 820px;
+    }
+
+    code.inline {
+      background: #ece9e2;
+      padding: 0.2rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.88rem;
+    }
 
     footer {
-      margin-top: 2rem;
+      padding: 3rem 0;
       text-align: center;
       color: var(--muted);
-      font-size: 0.85rem;
-    }
-    footer code {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 0.15rem 0.45rem;
-      border-radius: 6px;
-      color: #d8b4fe;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <div class="grid-bg"></div>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="/logo.png" alt="Dwindle" />
+        <span>Dwindle</span>
+      </a>
+      <div class="nav-links">
+        <a href="#what">What is Dwindle</a>
+        <a href="#story">Why I Built It</a>
+        <a href="#how-made">How It's Made</a>
+        <a href="#use" class="nav-cta">How to Use</a>
+      </div>
+    </div>
+  </nav>
 
   <div class="container">
-    <header>
-      <div class="logo-wrap">
-        <div class="logo-glow"></div>
-        <img src="/logo.png" alt="Dwindle Logo" class="logo-img" />
-      </div>
-      <h1>Dwindle</h1>
-      <p class="subtitle">Shrink your ChatGPT prompts. Save tokens &amp; cost instantly.</p>
-    </header>
-
-    <main class="card">
-      <div class="controls-row">
-        <span class="label">Your Prompt</span>
-        <div class="mode-toggle" role="group" aria-label="Compression mode">
-          <button type="button" class="mode-btn active" data-mode="aggressive">Aggressive</button>
-          <button type="button" class="mode-btn" data-mode="light">Light</button>
+    <!-- HERO -->
+    <section class="hero reveal visible">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Token Efficiency Engine</div>
+        <h1>Shrink tokens.<br />Not intelligence.</h1>
+        <p>
+          Dwindle strips conversational filler, caches repeated queries, and enforces concise outputs — cutting your ChatGPT &amp; OpenAI token spend without losing meaning.
+        </p>
+        <div class="hero-actions">
+          <a href="#use" class="btn btn-dark">Connect to ChatGPT</a>
+          <a href="#story" class="btn btn-outline">Read the Story</a>
         </div>
       </div>
 
-      <textarea id="promptInput" placeholder="e.g. Hello, could you please write me a Java code for palindrome? Thank you!"></textarea>
-
-      <div class="actions">
-        <button type="button" class="sample-link" id="sampleBtn">Try sample prompt</button>
-        <button type="button" class="btn-primary" id="optimizeBtn">Dwindle It</button>
+      <!-- Live Interactive Optimizer -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <span class="demo-title">Try Dwindle Live</span>
+          <div class="mode-pill">
+            <button type="button" class="mode-btn active" data-mode="aggressive">Aggressive</button>
+            <button type="button" class="mode-btn" data-mode="light">Light</button>
+          </div>
+        </div>
+        <textarea id="promptInput">Hello, could you please write me a java code for palindrome? Thank you!</textarea>
+        <div class="demo-footer">
+          <span style="font-size:0.8rem;color:var(--muted);">Real-time <code>tiktoken</code> count</span>
+          <button type="button" class="btn btn-dark" id="optimizeBtn" style="padding:0.55rem 1.1rem;">Dwindle It</button>
+        </div>
+        <div class="demo-result" id="resultBox">
+          <div class="stats-row">
+            <span>Original: <span class="stat-badge" id="origTokens">0</span></span>
+            <span>Optimized: <span class="stat-badge" id="optTokens">0</span></span>
+            <span class="stat-badge green">Saved: <span id="savedTokens">0</span> (<span id="savedPct">0%</span>)</span>
+          </div>
+          <div class="output-box">
+            <span id="optimizedText"></span>
+            <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <section class="result-box" id="resultBox">
-        <div class="metrics-grid">
-          <div class="metric">
-            <div class="metric-val" id="origTokens">0</div>
-            <div class="metric-label">Original Tokens</div>
-          </div>
-          <div class="metric">
-            <div class="metric-val" id="optTokens">0</div>
-            <div class="metric-label">Optimized Tokens</div>
-          </div>
-          <div class="metric">
-            <div class="metric-val green" id="savedTokens">0</div>
-            <div class="metric-label">Tokens Saved</div>
-          </div>
-          <div class="metric">
-            <div class="metric-val green" id="savedPct">0%</div>
-            <div class="metric-label">Reduction</div>
-          </div>
+    <!-- WHAT IS DWINDLE -->
+    <section id="what" class="reveal">
+      <div class="eyebrow">01 / Overview</div>
+      <h2 class="section-title">What is Dwindle?</h2>
+      <p class="section-lead">
+        Every word you send to an LLM costs tokens. Dwindle is a lightweight optimization layer that sits between you and ChatGPT to eliminate wasted tokens on both input and output.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">01</div>
+          <h3>Prompt Compression</h3>
+          <p>Removes greetings, politeness padding, and redundant phrasing while preserving your exact technical intent.</p>
         </div>
+        <div class="card">
+          <div class="card-num">02</div>
+          <h3>Response Caching</h3>
+          <p>Normalizes and caches repeated queries to disk so identical questions cost 0 extra LLM tokens.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03</div>
+          <h3>Exact Token Analytics</h3>
+          <p>Measures before-and-after token counts using <code class="inline">js-tiktoken</code> and tracks cumulative USD savings.</p>
+        </div>
+      </div>
+    </section>
 
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
+    <!-- WHY I BUILT THIS -->
+    <section id="story" class="reveal">
+      <div class="eyebrow">02 / Motivation</div>
+      <h2 class="section-title">What made me build this</h2>
+      <div class="story-box">
+        "Every day, millions of users type prompts like <em>'Hello, could you please write me a Java code for palindrome?'</em> — paying for extra input tokens and verbose output explanations they didn't need. I built <strong>Dwindle</strong> to make AI interactions leaner, faster, and cheaper for everyone."
+      </div>
+    </section>
 
-        <div class="output-wrap">
-          <span id="optimizedText"></span>
-          <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+    <!-- HOW IT'S MADE -->
+    <section id="how-made" class="reveal">
+      <div class="eyebrow">03 / Architecture</div>
+      <h2 class="section-title">How it's made</h2>
+      <p class="section-lead">
+        Built for speed, zero-dependency portability, and native ChatGPT integration.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">STACK</div>
+          <h3>Node.js &amp; TypeScript</h3>
+          <p>Express backend hardened with <code class="inline">helmet</code>, rate limiting, and optional API key authentication.</p>
         </div>
-      </section>
-    </main>
+        <div class="card">
+          <div class="card-num">PROTOCOL</div>
+          <h3>MCP &amp; OpenAPI 3.1</h3>
+          <p>Exposes a Streamable HTTP <code class="inline">/mcp</code> endpoint for ChatGPT Plugins alongside standard REST endpoints.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">DEPLOY</div>
+          <h3>Docker &amp; Render</h3>
+          <p>Containerized with multi-stage Alpine builds and deployed live with persistent JSON caching.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO USE -->
+    <section id="use" class="reveal" style="border-bottom:none;">
+      <div class="eyebrow">04 / Get Started</div>
+      <h2 class="section-title">How you can use Dwindle</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">OPTION 1</div>
+          <h3>Web Optimizer</h3>
+          <p>Paste any prompt in the live box above, click <strong>Dwindle It</strong>, and copy the compressed prompt into ChatGPT.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">OPTION 2</div>
+          <h3>ChatGPT MCP Plugin</h3>
+          <p>In ChatGPT → <strong>Plugins → Add custom MCP server</strong>, paste:<br /><code class="inline">https://dwindle.onrender.com/mcp</code></p>
+        </div>
+        <div class="card">
+          <div class="card-num">OPTION 3</div>
+          <h3>REST API</h3>
+          <p>Send a <code class="inline">POST</code> request to <code class="inline">/api/optimize-prompt</code> from your own app or script.</p>
+        </div>
+      </div>
+    </section>
 
     <footer>
-      MCP Endpoint for ChatGPT: <code>https://dwindle.onrender.com/mcp</code>
+      Built with purpose · <strong>Dwindle</strong> · <a href="/api/stats" style="color:var(--accent);text-decoration:none;">Live Token Stats</a>
     </footer>
   </div>
 
   <script>
     let mode = "aggressive";
-    const promptInput = document.getElementById("promptInput");
-    const optimizeBtn = document.getElementById("optimizeBtn");
-    const sampleBtn = document.getElementById("sampleBtn");
-    const resultBox = document.getElementById("resultBox");
-    const copyBtn = document.getElementById("copyBtn");
-
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
@@ -442,61 +545,33 @@
       });
     });
 
-    sampleBtn.addEventListener("click", () => {
-      promptInput.value = "Hello, could you please write me a java code for palindrome? Thank you in advance!";
-      promptInput.focus();
-    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
-    function animateValue(el, end, suffix = "") {
-      const duration = 450;
-      const startTime = performance.now();
-      function step(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        const val = Math.round(progress * end);
-        el.textContent = val + suffix;
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    optimizeBtn.addEventListener("click", async () => {
-      const prompt = promptInput.value.trim();
+    document.getElementById("optimizeBtn").addEventListener("click", async () => {
+      const prompt = document.getElementById("promptInput").value.trim();
       if (!prompt) return;
-
-      optimizeBtn.textContent = "Dwindling...";
-      optimizeBtn.disabled = true;
-
-      try {
-        const res = await fetch("/api/optimize-prompt", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt, mode, conciseOutputHint: false }),
-        });
-        const data = await res.json();
-
-        resultBox.classList.add("visible");
-        animateValue(document.getElementById("origTokens"), data.originalTokens);
-        animateValue(document.getElementById("optTokens"), data.optimizedTokens);
-        animateValue(document.getElementById("savedTokens"), data.tokensSaved);
-        animateValue(document.getElementById("savedPct"), Math.round(data.savingsPercent), "%");
-
-        document.getElementById("progressFill").style.width = `${Math.min(100, data.savingsPercent)}%`;
-        document.getElementById("optimizedText").textContent = data.optimizedPrompt;
-      } finally {
-        optimizeBtn.textContent = "Dwindle It";
-        optimizeBtn.disabled = false;
-      }
+      const res = await fetch("/api/optimize-prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, mode, conciseOutputHint: false }),
+      });
+      const data = await res.json();
+      document.getElementById("resultBox").classList.add("visible");
+      document.getElementById("origTokens").textContent = data.originalTokens;
+      document.getElementById("optTokens").textContent = data.optimizedTokens;
+      document.getElementById("savedTokens").textContent = data.tokensSaved;
+      document.getElementById("savedPct").textContent = `${data.savingsPercent}%`;
+      document.getElementById("optimizedText").textContent = data.optimizedPrompt;
     });
 
-    copyBtn.addEventListener("click", async () => {
-      const text = document.getElementById("optimizedText").textContent;
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = "Copied!";
-      copyBtn.classList.add("copied");
-      setTimeout(() => {
-        copyBtn.textContent = "Copy";
-        copyBtn.classList.remove("copied");
-      }, 1600);
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(document.getElementById("optimizedText").textContent);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
     });
   </script>
 </body>
