@@ -134,11 +134,11 @@
     .reveal {
       opacity: 0;
       transform: translateY(22px);
-      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1), transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal-left { transform: translateX(-64px) scale(0.97); }
-    .reveal-right { transform: translateX(64px) scale(0.97); }
-    .reveal-inside { transform: scale(0.88) translateY(16px); }
+    .reveal-left { transform: translateX(-110px) scale(0.95); }
+    .reveal-right { transform: translateX(110px) scale(0.95); }
+    .reveal-inside { transform: scale(0.82) translateY(24px); }
     .reveal.visible { opacity: 1; transform: translate(0, 0) scale(1); }
 
     /* Hero */
@@ -704,7 +704,7 @@
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.2 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     // Top scroll progress bar
