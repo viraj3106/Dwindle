@@ -1,0 +1,64 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dwindle — ChatGPT Token Saver Plugin",
+    "description": "Reduces ChatGPT token usage and cost by compressing prompts, enforcing concise responses, and caching repeated queries.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development server"
+    }
+  ],
+  "paths": {
+    "/api/optimize-prompt": {
+      "post": {
+        "operationId": "optimizePrompt",
+        "summary": "Compress a user prompt to reduce input tokens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "The original user prompt"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": ["light", "aggressive"],
+                    "default": "light"
+                  },
+                  "conciseOutputHint": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Optimized prompt and token savings breakdown"
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "operationId": "getTokenStats",
+        "summary": "Get cumulative tokens and cost saved by Dwindle",
+        "responses": {
+          "200": {
+            "description": "Token savings statistics"
+          }
+        }
+      }
+    }
+  }
+}
