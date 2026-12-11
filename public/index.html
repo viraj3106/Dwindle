@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dwindle — Shrink Your ChatGPT Tokens</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <style>
+    :root {
+      --bg: #07060d;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --border: rgba(167, 139, 250, 0.18);
+      --text: #f5f3ff;
+      --muted: #a19bb8;
+      --accent: #a855f7;
+      --accent-2: #6366f1;
+      --green: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Macro ambient background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; background: #7c3aed; top: -100px; left: -100px; }
+    .orb-2 { width: 380px; height: 380px; background: #4f46e5; bottom: -120px; right: -80px; animation-delay: -6s; }
+    .orb-3 { width: 260px; height: 260px; background: #c084fc; top: 45%; left: 50%; transform: translate(-50%, -50%); opacity: 0.14; animation-duration: 22s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.12); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header & Logo */
+    header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .logo-glow {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #a855f7, #6366f1, #ec4899, #a855f7);
+      filter: blur(18px);
+      opacity: 0.55;
+      animation: spinSlow 8s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .logo-img {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 4px;
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.35);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .logo-wrap:hover .logo-img {
+      transform: scale(1.08) rotate(12deg);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 20%, #d8b4fe 60%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.75rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.3s ease;
+    }
+
+    .card:focus-within {
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Segmented Mode Toggle */
+    .mode-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1rem;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sample-link {
+      background: none;
+      border: none;
+      color: #c084fc;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: opacity 0.2s;
+    }
+    .sample-link:hover { opacity: 0.8; }
+
+    /* Primary Shimmer Button */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 12px;
+      padding: 0.8rem 1.75rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-primary:hover::after {
+      left: 130%;
+    }
+
+    /* Results Section */
+    .result-box {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: none;
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .result-box.visible { display: block; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      transition: transform 0.25s ease;
+    }
+
+    .metric:hover { transform: translateY(-2px); }
+
+    .metric-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-val.green { color: var(--green); }
+    .metric-label { font-size: 0.78rem; color: var(--muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .output-wrap {
+      position: relative;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 14px;
+      padding: 1rem 4.5rem 1rem 1rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #ecfdf5;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .copy-btn.copied { background: var(--green); color: #052e16; border-color: var(--green); }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      color: #d8b4fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo-wrap">
+        <div class="logo-glow"></div>
+        <img src="/logo.png" alt="Dwindle Logo" class="logo-img" />
+      </div>
+      <h1>Dwindle</h1>
+      <p class="subtitle">Shrink your ChatGPT prompts. Save tokens &amp; cost instantly.</p>
+    </header>
+
+    <main class="card">
+      <div class="controls-row">
+        <span class="label">Your Prompt</span>
+        <div class="mode-toggle" role="group" aria-label="Compression mode">
+          <button type="button" class="mode-btn active" data-mode="aggressive">Aggressive</button>
+          <button type="button" class="mode-btn" data-mode="light">Light</button>
+        </div>
+      </div>
+
+      <textarea id="promptInput" placeholder="e.g. Hello, could you please write me a Java code for palindrome? Thank you!"></textarea>
+
+      <div class="actions">
+        <button type="button" class="sample-link" id="sampleBtn">Try sample prompt</button>
+        <button type="button" class="btn-primary" id="optimizeBtn">Dwindle It</button>
+      </div>
+
+      <section class="result-box" id="resultBox">
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-val" id="origTokens">0</div>
+            <div class="metric-label">Original Tokens</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val" id="optTokens">0</div>
+            <div class="metric-label">Optimized Tokens</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green" id="savedTokens">0</div>
+            <div class="metric-label">Tokens Saved</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val green" id="savedPct">0%</div>
+            <div class="metric-label">Reduction</div>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="output-wrap">
+          <span id="optimizedText"></span>
+          <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MCP Endpoint for ChatGPT: <code>https://dwindle.onrender.com/mcp</code>
+    </footer>
+  </div>
+
+  <script>
+    let mode = "aggressive";
+    const promptInput = document.getElementById("promptInput");
+    const optimizeBtn = document.getElementById("optimizeBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const resultBox = document.getElementById("resultBox");
+    const copyBtn = document.getElementById("copyBtn");
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+      });
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      promptInput.value = "Hello, could you please write me a java code for palindrome? Thank you in advance!";
+      promptInput.focus();
+    });
+
+    function animateValue(el, end, suffix = "") {
+      const duration = 450;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const val = Math.round(progress * end);
+        el.textContent = val + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    optimizeBtn.addEventListener("click", async () => {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      optimizeBtn.textContent = "Dwindling...";
+      optimizeBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/optimize-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, mode, conciseOutputHint: false }),
+        });
+        const data = await res.json();
+
+        resultBox.classList.add("visible");
+        animateValue(document.getElementById("origTokens"), data.originalTokens);
+        animateValue(document.getElementById("optTokens"), data.optimizedTokens);
+        animateValue(document.getElementById("savedTokens"), data.tokensSaved);
+        animateValue(document.getElementById("savedPct"), Math.round(data.savingsPercent), "%");
+
+        document.getElementById("progressFill").style.width = `${Math.min(100, data.savingsPercent)}%`;
+        document.getElementById("optimizedText").textContent = data.optimizedPrompt;
+      } finally {
+        optimizeBtn.textContent = "Dwindle It";
+        optimizeBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = document.getElementById("optimizedText").textContent;
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied!";
+      copyBtn.classList.add("copied");
+      setTimeout(() => {
+        copyBtn.textContent = "Copy";
+        copyBtn.classList.remove("copied");
+      }, 1600);
+    });
+  </script>
+</body>
+</html>
