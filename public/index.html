@@ -130,9 +130,27 @@
     .hero {
       padding: 5.5rem 0 4.5rem;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 3rem;
       align-items: center;
+    }
+
+    .hero-logo-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-logo-swirl {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(124, 58, 237, 0.16);
+      will-change: transform;
+      transition: transform 0.08s linear;
     }
 
     @media (max-width: 860px) {
@@ -418,31 +436,9 @@
         </div>
       </div>
 
-      <!-- Live Interactive Optimizer -->
-      <div class="demo-card">
-        <div class="demo-header">
-          <span class="demo-title">Try Dwindle Live</span>
-          <div class="mode-pill">
-            <button type="button" class="mode-btn active" data-mode="aggressive">Aggressive</button>
-            <button type="button" class="mode-btn" data-mode="light">Light</button>
-          </div>
-        </div>
-        <textarea id="promptInput">Hello, could you please write me a java code for palindrome? Thank you!</textarea>
-        <div class="demo-footer">
-          <span style="font-size:0.8rem;color:var(--muted);">Real-time <code>tiktoken</code> count</span>
-          <button type="button" class="btn btn-dark" id="optimizeBtn" style="padding:0.55rem 1.1rem;">Dwindle It</button>
-        </div>
-        <div class="demo-result" id="resultBox">
-          <div class="stats-row">
-            <span>Original: <span class="stat-badge" id="origTokens">0</span></span>
-            <span>Optimized: <span class="stat-badge" id="optTokens">0</span></span>
-            <span class="stat-badge green">Saved: <span id="savedTokens">0</span> (<span id="savedPct">0%</span>)</span>
-          </div>
-          <div class="output-box">
-            <span id="optimizedText"></span>
-            <button type="button" class="copy-btn" id="copyBtn">Copy</button>
-          </div>
-        </div>
+      <!-- Swirling Logo Stage -->
+      <div class="hero-logo-stage">
+        <img src="/logo.png" alt="Dwindle Logo" class="hero-logo-swirl" id="swirlLogo" />
       </div>
     </section>
 
@@ -522,21 +518,24 @@
     <section id="use" class="reveal" style="border-bottom:none;">
       <div class="eyebrow">04 / Get Started</div>
       <h2 class="section-title">How you can use Dwindle</h2>
+      <p class="section-lead">
+        Connect Dwindle directly inside ChatGPT in under 30 seconds, or integrate it into your own app via REST API.
+      </p>
       <div class="grid-3">
         <div class="card">
-          <div class="card-num">OPTION 1</div>
-          <h3>Web Optimizer</h3>
-          <p>Paste any prompt in the live box above, click <strong>Dwindle It</strong>, and copy the compressed prompt into ChatGPT.</p>
+          <div class="card-num">STEP 1 · CHATGPT MCP</div>
+          <h3>Add Custom MCP Server</h3>
+          <p>Open ChatGPT → <strong>Plugins → Add → Add custom MCP server</strong>. Name it <strong>Dwindle</strong> and paste:<br /><code class="inline">https://dwindle.onrender.com/mcp</code><br />Set Authentication to <strong>No authentication</strong> and click <strong>Create</strong>.</p>
         </div>
         <div class="card">
-          <div class="card-num">OPTION 2</div>
-          <h3>ChatGPT MCP Plugin</h3>
-          <p>In ChatGPT → <strong>Plugins → Add custom MCP server</strong>, paste:<br /><code class="inline">https://dwindle.onrender.com/mcp</code></p>
+          <div class="card-num">STEP 2 · IN CHAT</div>
+          <h3>Enable &amp; Prompt</h3>
+          <p>Click the <strong>+</strong> icon in any ChatGPT chat, enable <strong>Dwindle</strong>, and type your prompt. Dwindle automatically compresses your input and tracks tokens saved.</p>
         </div>
         <div class="card">
-          <div class="card-num">OPTION 3</div>
-          <h3>REST API</h3>
-          <p>Send a <code class="inline">POST</code> request to <code class="inline">/api/optimize-prompt</code> from your own app or script.</p>
+          <div class="card-num">STEP 3 · REST API</div>
+          <h3>Use in Your Own App</h3>
+          <p>Send a <code class="inline">POST</code> request to <code class="inline">/api/optimize-prompt</code> with <code class="inline">{"prompt": "..."}</code>, or check live savings anytime at <code class="inline">/api/stats</code>.</p>
         </div>
       </div>
     </section>
@@ -547,43 +546,21 @@
   </div>
 
   <script>
-    let mode = "aggressive";
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        mode = btn.dataset.mode;
-      });
-    });
-
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
     }, { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
-    document.getElementById("optimizeBtn").addEventListener("click", async () => {
-      const prompt = document.getElementById("promptInput").value.trim();
-      if (!prompt) return;
-      const res = await fetch("/api/optimize-prompt", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, mode, conciseOutputHint: false }),
-      });
-      const data = await res.json();
-      document.getElementById("resultBox").classList.add("visible");
-      document.getElementById("origTokens").textContent = data.originalTokens;
-      document.getElementById("optTokens").textContent = data.optimizedTokens;
-      document.getElementById("savedTokens").textContent = data.tokensSaved;
-      document.getElementById("savedPct").textContent = `${data.savingsPercent}%`;
-      document.getElementById("optimizedText").textContent = data.optimizedPrompt;
-    });
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(document.getElementById("optimizedText").textContent);
-      const btn = document.getElementById("copyBtn");
-      btn.textContent = "Copied!";
-      setTimeout(() => (btn.textContent = "Copy"), 1500);
-    });
+    // Swirling logo animation on scroll
+    const swirlLogo = document.getElementById("swirlLogo");
+    const navLogo = document.querySelector(".brand img");
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      const deg = y * 0.35;
+      const scale = Math.max(0.85, 1 - y * 0.0003);
+      if (swirlLogo) swirlLogo.style.transform = `rotate(${deg}deg) scale(${scale})`;
+      if (navLogo) navLogo.style.transform = `rotate(${deg * 0.5}deg)`;
+    }, { passive: true });
   </script>
 </body>
 </html>
