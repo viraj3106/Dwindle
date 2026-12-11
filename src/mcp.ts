@@ -24,7 +24,7 @@ function createDwindleMcpServer(): McpServer {
       conciseOutputHint: z
         .boolean()
         .optional()
-        .default(true)
+        .default(false)
         .describe("Append a concise-output hint"),
     },
     async ({ prompt, mode, conciseOutputHint }) => {
