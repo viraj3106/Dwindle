@@ -156,9 +156,9 @@
       to { transform: rotate(360deg); }
     }
 
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-8px) scale(1.04); }
+    @keyframes twistLoop {
+      0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-8px) rotate(6deg) scale(1.05); }
     }
 
     @keyframes arrowPulse {
@@ -170,8 +170,8 @@
       width: 105px;
       height: 105px;
       object-fit: contain;
-      mix-blend-mode: multiply;
-      animation: floatGentle 4s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(124, 58, 237, 0.22));
+      animation: twistLoop 4.5s ease-in-out infinite;
     }
 
     .evo-today {
@@ -513,7 +513,7 @@
       </div>
       <div style="margin-top:2.25rem;display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;text-align:center;">
         <div>
-          <img src="/early-logo.jpg" alt="Early Dwindle Concept" class="evo-early" />
+          <img src="/early-logo.png" alt="Early Dwindle Concept" class="evo-early" />
           <div style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;font-weight:600;">Early Concept</div>
         </div>
         <div class="evo-arrow">→</div>
