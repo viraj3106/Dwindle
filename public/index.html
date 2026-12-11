@@ -393,6 +393,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.5rem;
+      perspective: 1000px;
     }
 
     .card {
@@ -400,11 +401,19 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.6rem;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+      transform-origin: top center;
+      transform: rotateX(-18deg) translateY(24px);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
+    .reveal.visible .card {
+      transform: rotateX(0deg) translateY(0);
+      opacity: 1;
+    }
+
+    .reveal.visible .card:hover {
+      transform: translateY(-5px) rotateX(3deg);
       border-color: rgba(124, 58, 237, 0.35);
       box-shadow: 0 14px 30px rgba(124, 58, 237, 0.08);
     }
