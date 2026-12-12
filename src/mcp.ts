@@ -26,9 +26,14 @@ function createDwindleMcpServer(): McpServer {
         .optional()
         .default(false)
         .describe("Append a concise-output hint"),
+      provider: z
+        .enum(["openai", "gemini", "claude", "grok", "general"])
+        .optional()
+        .default("general")
+        .describe("Target AI provider"),
     },
-    async ({ prompt, mode, conciseOutputHint }) => {
-      const result = compressPrompt(prompt, mode, conciseOutputHint);
+    async ({ prompt, mode, conciseOutputHint, provider }) => {
+      const result = compressPrompt(prompt, mode, conciseOutputHint, provider);
       statsTracker.record(
         result.originalTokens,
         result.optimizedTokens,

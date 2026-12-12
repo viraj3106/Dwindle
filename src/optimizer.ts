@@ -16,6 +16,15 @@ export function countTokens(text: string): number {
 }
 
 export type CompressionMode = "light" | "aggressive";
+export type AiProvider = "openai" | "gemini" | "claude" | "grok" | "general";
+
+const PROVIDER_COST_PER_TOKEN_USD: Record<AiProvider, number> = {
+  openai: 0.000005,
+  gemini: 0.0000035,
+  claude: 0.000006,
+  grok: 0.000005,
+  general: 0.000005,
+};
 
 export interface OptimizeResult {
   originalPrompt: string;
@@ -49,7 +58,8 @@ const DEFAULT_COST_PER_TOKEN_USD = 0.000005;
 export function compressPrompt(
   prompt: string,
   mode: CompressionMode = "light",
-  conciseOutputHint = false
+  conciseOutputHint = false,
+  provider: AiProvider = "general"
 ): OptimizeResult {
   const originalTokens = countTokens(prompt);
   let compressed = prompt.trim();
@@ -88,8 +98,9 @@ export function compressPrompt(
     originalTokens > 0
       ? Number(((tokensSaved / originalTokens) * 100).toFixed(1))
       : 0;
+  const costPerToken = PROVIDER_COST_PER_TOKEN_USD[provider] ?? DEFAULT_COST_PER_TOKEN_USD;
   const estimatedCostSavedUsd = Number(
-    (tokensSaved * DEFAULT_COST_PER_TOKEN_USD).toFixed(6)
+    (tokensSaved * costPerToken).toFixed(6)
   );
 
   return {

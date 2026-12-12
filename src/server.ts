@@ -44,6 +44,7 @@ const optimizeSchema = z.object({
   prompt: z.string().min(1, "prompt is required"),
   mode: z.enum(["light", "aggressive"]).optional().default("light"),
   conciseOutputHint: z.boolean().optional().default(false),
+  provider: z.enum(["openai", "gemini", "claude", "grok", "general"]).optional().default("general"),
 });
 
 const chatSchema = z.object({
@@ -76,8 +77,8 @@ app.post("/api/optimize-prompt", (req, res) => {
     return;
   }
 
-  const { prompt, mode, conciseOutputHint } = parsed.data;
-  const result = compressPrompt(prompt, mode, conciseOutputHint);
+  const { prompt, mode, conciseOutputHint, provider } = parsed.data;
+  const result = compressPrompt(prompt, mode, conciseOutputHint, provider);
 
   statsTracker.record(
     result.originalTokens,
