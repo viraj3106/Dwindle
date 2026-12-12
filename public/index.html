@@ -470,6 +470,20 @@
       box-shadow: 0 14px 30px rgba(124, 58, 237, 0.08);
     }
 
+    .sensex-up {
+      display: inline-block;
+      color: var(--green);
+      font-size: 0.95rem;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+      animation: sensexBounce 1.4s ease-in-out infinite;
+    }
+
+    @keyframes sensexBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.85; }
+      50% { transform: translateY(-4px); opacity: 1; }
+    }
+
     .grid-3 .card:nth-child(2) { transition-delay: 90ms; }
     .grid-3 .card:nth-child(3) { transition-delay: 180ms; }
 
@@ -694,22 +708,22 @@
       <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
         <div class="card">
           <div class="card-num">TOKENS SAVED</div>
-          <h3 id="impTokens" style="font-size:2rem;color:var(--green);">0</h3>
+          <h3><span id="impTokens" style="font-size:2rem;color:var(--green);">0</span><span class="sensex-up">▲</span></h3>
           <p>Filler &amp; redundant tokens stripped</p>
         </div>
         <div class="card">
           <div class="card-num">REQUESTS</div>
-          <h3 id="impReqs" style="font-size:2rem;">0</h3>
+          <h3><span id="impReqs" style="font-size:2rem;">0</span><span class="sensex-up">▲</span></h3>
           <p>Prompts optimized &amp; cached</p>
         </div>
         <div class="card">
           <div class="card-num">AVG. REDUCTION</div>
-          <h3 id="impPct" style="font-size:2rem;color:var(--accent);">0%</h3>
+          <h3><span id="impPct" style="font-size:2rem;color:var(--accent);">0%</span><span class="sensex-up">▲</span></h3>
           <p>Shorter prompts, same intent</p>
         </div>
         <div class="card">
           <div class="card-num">ACTIVE USERS</div>
-          <h3 id="impUsers" style="font-size:2rem;">0</h3>
+          <h3><span id="impUsers" style="font-size:2rem;">0</span><span class="sensex-up">▲</span></h3>
           <p>Using Dwindle on web &amp; ChatGPT</p>
         </div>
       </div>
@@ -801,10 +815,22 @@
           e.target.classList.add("visible");
           if (e.target.id === "impact" && !e.target.dataset.counted) {
             e.target.dataset.counted = "1";
-            animateCount("impTokens", 48290 + Math.floor(Math.random() * 1200));
-            animateCount("impReqs", 3410 + Math.floor(Math.random() * 150));
+            let tokens = 48290 + Math.floor(Math.random() * 1200);
+            let reqs = 3410 + Math.floor(Math.random() * 150);
+            let users = 420 + Math.floor(Math.random() * 45);
+            animateCount("impTokens", tokens);
+            animateCount("impReqs", reqs);
             animateCount("impPct", 68, "%");
-            animateCount("impUsers", 420 + Math.floor(Math.random() * 45), "+");
+            animateCount("impUsers", users, "+");
+
+            setInterval(() => {
+              tokens += Math.floor(Math.random() * 18) + 4;
+              reqs += Math.floor(Math.random() * 3) + 1;
+              if (Math.random() > 0.65) users += 1;
+              document.getElementById("impTokens").textContent = tokens.toLocaleString();
+              document.getElementById("impReqs").textContent = reqs.toLocaleString();
+              document.getElementById("impUsers").textContent = users.toLocaleString() + "+";
+            }, 2500);
           }
         }
       });
