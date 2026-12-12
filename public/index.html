@@ -737,38 +737,38 @@
       <div class="eyebrow">04 / Get Started</div>
       <h2 class="section-title">How you can use Dwindle</h2>
       <p class="section-lead">
-        Connect Dwindle directly inside ChatGPT in under 30 seconds, or integrate it into your own app via REST API.
+        Configure Dwindle across ChatGPT, Claude, Gemini, Grok, or your own app in under 30 seconds.
       </p>
       <div class="grid-3">
         <div class="card">
-          <div class="card-num">STEP 1 · CHATGPT MCP</div>
-          <h3>Add Custom MCP Server</h3>
-          <p>Open ChatGPT → <strong>Plugins → Add → Add custom MCP server</strong>. Name it <strong>Dwindle</strong> and paste:
+          <div class="card-num">CHATGPT · MCP</div>
+          <h3>ChatGPT Web &amp; Mobile</h3>
+          <p>Open <strong>chatgpt.com → Plugins → Add → Add custom MCP server</strong>, set Auth to <strong>No authentication</strong>, and paste:
             <span class="mcp-copy-wrap">
               <code class="inline" id="mcpUrl">https://dwindle.onrender.com/mcp</code>
               <button type="button" class="copy-mini" id="copyMcpBtn">Copy</button>
             </span>
-          <br />Set Authentication to <strong>No authentication</strong> and click <strong>Create</strong>.</p>
+          </p>
         </div>
         <div class="card">
-          <div class="card-num">STEP 2 · IN CHAT</div>
-          <h3>Enable &amp; Prompt</h3>
-          <p>Click the <strong>+</strong> icon in any ChatGPT chat, enable <strong>Dwindle</strong>, and type your prompt. Dwindle automatically compresses your input and tracks tokens saved.</p>
+          <div class="card-num">CLAUDE · MCP</div>
+          <h3>Claude Desktop &amp; Web</h3>
+          <p>In Claude's MCP settings, add a remote MCP server pointing to <code class="inline">https://dwindle.onrender.com/mcp</code> so Claude automatically calls <code class="inline">optimize_prompt</code>.</p>
         </div>
         <div class="card">
-          <div class="card-num">STEP 3 · REST API</div>
-          <h3>Use in Your Own App</h3>
-          <p>Send a <code class="inline">POST</code> request to <code class="inline">/api/optimize-prompt</code> with <code class="inline">{"prompt": "..."}</code>, or check live savings anytime at <code class="inline">/api/stats</code>.</p>
-        </div>
-        <div class="card">
-          <div class="card-num">STEP 4 · AGENT SKILL</div>
-          <h3>Install via SKILL.md</h3>
-          <p>Install Dwindle as a Skill in any compatible AI app using the repo URL:
+          <div class="card-num">GEMINI · SKILL.MD</div>
+          <h3>Gemini &amp; Agent Skills</h3>
+          <p>Install Dwindle as an Agent Skill in Gemini / Antigravity or any skill-compatible AI using:
             <span class="mcp-copy-wrap">
               <code class="inline">https://github.com/viraj3106/Dwindle</code>
               <button type="button" class="copy-mini" id="copySkillBtn">Copy</button>
             </span>
           </p>
+        </div>
+        <div class="card">
+          <div class="card-num">GROK &amp; CUSTOM APPS · REST</div>
+          <h3>Universal REST API</h3>
+          <p>Send a <code class="inline">POST</code> to <code class="inline">/api/optimize-prompt</code> with <code class="inline">{"prompt": "...", "provider": "grok"}</code> (supports <code class="inline">openai</code>, <code class="inline">gemini</code>, <code class="inline">claude</code>, <code class="inline">grok</code>).</p>
         </div>
       </div>
     </section>
