@@ -880,6 +880,21 @@
       });
     }
 
+    // Interactive 3D card rotation on mouse move
+    document.querySelectorAll(".card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transition = "transform 0.08s ease-out, border-color 0.25s ease, box-shadow 0.25s ease";
+        card.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transition = "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease";
+        card.style.transform = "";
+      });
+    });
+
     // Live global stats
     fetch("/api/stats")
       .then((r) => r.json())
