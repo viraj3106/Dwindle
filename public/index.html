@@ -712,6 +712,16 @@
           <h3>Use in Your Own App</h3>
           <p>Send a <code class="inline">POST</code> request to <code class="inline">/api/optimize-prompt</code> with <code class="inline">{"prompt": "..."}</code>, or check live savings anytime at <code class="inline">/api/stats</code>.</p>
         </div>
+        <div class="card">
+          <div class="card-num">STEP 4 · AGENT SKILL</div>
+          <h3>Install via SKILL.md</h3>
+          <p>Install Dwindle as a Skill in any compatible AI app using the repo URL:
+            <span class="mcp-copy-wrap">
+              <code class="inline">https://github.com/viraj3106/Dwindle</code>
+              <button type="button" class="copy-mini" id="copySkillBtn">Copy</button>
+            </span>
+          </p>
+        </div>
       </div>
     </section>
 
@@ -772,6 +782,16 @@
         await navigator.clipboard.writeText("https://dwindle.onrender.com/mcp");
         copyMcpBtn.textContent = "Copied!";
         setTimeout(() => (copyMcpBtn.textContent = "Copy"), 1500);
+      });
+    }
+
+    // Copy Skill URL
+    const copySkillBtn = document.getElementById("copySkillBtn");
+    if (copySkillBtn) {
+      copySkillBtn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText("https://github.com/viraj3106/Dwindle");
+        copySkillBtn.textContent = "Copied!";
+        setTimeout(() => (copySkillBtn.textContent = "Copy"), 1500);
       });
     }
 
