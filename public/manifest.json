@@ -1,0 +1,17 @@
+{
+  "name": "Dwindle — Token Efficiency for AI",
+  "short_name": "Dwindle",
+  "description": "Shrink your ChatGPT tokens, cache repeated queries, and track savings.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
