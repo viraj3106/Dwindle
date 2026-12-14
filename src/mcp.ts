@@ -81,6 +81,19 @@ export async function handleMcpRequest(req: Request, res: Response): Promise<voi
     server.close();
   });
 
-  await server.connect(transport);
-  await transport.handleRequest(req, res, req.body);
+  try {
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({
+        jsonrpc: "2.0",
+        error: {
+          code: -32603,
+          message: err instanceof Error ? err.message : "Internal MCP error",
+        },
+        id: null,
+      });
+    }
+  }
 }

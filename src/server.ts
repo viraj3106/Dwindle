@@ -61,6 +61,14 @@ app.post("/mcp", async (req, res) => {
   await handleMcpRequest(req, res);
 });
 
+app.get("/mcp", (_req, res) => {
+  res.status(405).json({
+    jsonrpc: "2.0",
+    error: { code: -32000, message: "Use POST /mcp for MCP requests" },
+    id: null,
+  });
+});
+
 app.get("/openapi.json", (_req, res) => {
   const specPath = path.resolve(__dirname, "..", "openapi.json");
   if (fs.existsSync(specPath)) {
@@ -191,6 +199,12 @@ app.get("/api/stats", (_req, res) => {
     ...statsTracker.getStats(),
     cacheEntries: cache.size(),
   });
+});
+
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (!res.headersSent) {
+    res.status(500).json({ error: err.message || "Internal server error" });
+  }
 });
 
 const PORT = Number(process.env.PORT ?? 3000);
