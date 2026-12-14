@@ -1,4 +1,4 @@
-# Dwindle — ChatGPT Token Saver Plugin
+# Dwindle — AI model Token Saver MCP
 
 **Dwindle** reduces ChatGPT / OpenAI token usage and API cost by:
 1. **Compressing input prompts** (stripping conversational filler and normalizing whitespace).
